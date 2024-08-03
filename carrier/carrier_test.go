@@ -47,10 +47,14 @@ func TestParseCarriers(t *testing.T) {
 					{ "code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
 
 	invalidJsonMissingQuote := `[{"code: "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
-								{ "code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
+								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
 
 	invalidJsonMissingBrace := `["code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
-								{ "code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
+								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
+
+	validJsonFoundDuplicate := `[{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
+								{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
+								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
 
 	subtests := []struct {
 		name             string
@@ -66,6 +70,12 @@ func TestParseCarriers(t *testing.T) {
 				{Code: "UPS", Pricing: map[string]float32{"S": 2, "M": 3, "L": 4}},
 			},
 			isErrExpected: false,
+		},
+		{
+			name:             "Valid JSON found duplicate",
+			input:            validJsonFoundDuplicate,
+			expectedCarriers: nil,
+			isErrExpected:    true,
 		},
 		{
 			name:             "Invalid JSON missing quote mark",
@@ -105,6 +115,16 @@ func TestParseCarriers(t *testing.T) {
 
 			switch subtest.name {
 			case "Valid JSON":
+				carriers, err := ParseCarriers(tempFile.Name())
+
+				if (err != nil) != subtest.isErrExpected {
+					t.Errorf("is error expected: %v, got: %v", subtest.isErrExpected, err)
+				}
+				if !reflect.DeepEqual(subtest.expectedCarriers, carriers) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedCarriers, carriers)
+				}
+
+			case "Valid JSON found duplicate":
 				carriers, err := ParseCarriers(tempFile.Name())
 
 				if (err != nil) != subtest.isErrExpected {

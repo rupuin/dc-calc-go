@@ -24,5 +24,14 @@ func ParseCarriers(filepath string) ([]Carrier, error) {
 		return nil, fmt.Errorf("error unmarshalling JSON: %v", err)
 	}
 
+	uniqueCarriers := make(map[string]Carrier)
+
+	for _, carrier := range carriers {
+		if _, found := uniqueCarriers[carrier.Code]; found {
+			return nil, fmt.Errorf("found duplicate carrier: %s", carrier.Code)
+		}
+		uniqueCarriers[carrier.Code] = carrier
+	}
+
 	return carriers, nil
 }
