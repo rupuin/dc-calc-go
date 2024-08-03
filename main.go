@@ -28,8 +28,24 @@ func main() {
 }
 
 func matchTxnWithCarrier(txns []transaction.Transaction, carriers []carrier.Carrier) []transaction.Transaction {
+	// set-like map to store available carriers
+	availableCarriers := make(map[string]struct{})
+	for _, carrier := range carriers {
+		availableCarriers[carrier.Code] = struct{}{}
+	}
+
 	for i := range txns {
 		txn := &txns[i]
+
+		if txn.Message != "" {
+			continue
+		}
+
+		if _, found := availableCarriers[txn.Carrier]; !found {
+			txn.Ignore()
+			continue
+		}
+
 		for i := range carriers {
 			if txn.Carrier == carriers[i].Code {
 				price, found := carriers[i].Pricing[txn.PackageSize]
