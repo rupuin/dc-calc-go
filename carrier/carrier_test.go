@@ -115,7 +115,7 @@ func TestParseCarriers(t *testing.T) {
 
 			switch subtest.name {
 			case "Valid JSON":
-				carriers, err := ParseCarriers(tempFile.Name())
+				carriers, err := Parse(tempFile.Name())
 
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("is error expected: %v, got: %v", subtest.isErrExpected, err)
@@ -125,7 +125,7 @@ func TestParseCarriers(t *testing.T) {
 				}
 
 			case "Valid JSON found duplicate":
-				carriers, err := ParseCarriers(tempFile.Name())
+				carriers, err := Parse(tempFile.Name())
 
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("is error expected: %v, got: %v", subtest.isErrExpected, err)
@@ -135,7 +135,7 @@ func TestParseCarriers(t *testing.T) {
 				}
 
 			case "Invalid JSON missing quote mark":
-				carriers, err := ParseCarriers(tempFile.Name())
+				carriers, err := Parse(tempFile.Name())
 
 				if !reflect.DeepEqual(subtest.expectedCarriers, carriers) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedCarriers, carriers)
@@ -145,7 +145,7 @@ func TestParseCarriers(t *testing.T) {
 				}
 
 			case "Invalid JSON missing curly brace":
-				carriers, err := ParseCarriers(tempFile.Name())
+				carriers, err := Parse(tempFile.Name())
 
 				if !reflect.DeepEqual(subtest.expectedCarriers, carriers) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedCarriers, carriers)
@@ -155,7 +155,7 @@ func TestParseCarriers(t *testing.T) {
 				}
 
 			case "File not found":
-				carriers, err := ParseCarriers("non-existant.json")
+				carriers, err := Parse("non-existant.json")
 
 				if !reflect.DeepEqual(subtest.expectedCarriers, carriers) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedCarriers, carriers)

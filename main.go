@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	carriers, err := carrier.ParseCarriers("carriers.json")
+	carriers, err := carrier.Parse("carriers.json")
 	if err != nil {
 		log.Fatalf("error parsing carriers: %v", err)
 	}

@@ -11,7 +11,7 @@ type Carrier struct {
 	Pricing map[string]float32 `json:"pricing"`
 }
 
-func ParseCarriers(filepath string) ([]Carrier, error) {
+func Parse(filepath string) ([]Carrier, error) {
 	data, err := os.ReadFile(filepath)
 	if err != nil {
 		return nil, fmt.Errorf("error reading file: %v", err)
