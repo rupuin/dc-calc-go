@@ -15,7 +15,7 @@ func main() {
 		log.Fatalf("error parsing carriers: %v", err)
 	}
 
-	txns, err := transaction.ParseTransactions("input.txt")
+	txns, err := transaction.Parse("input.txt")
 	if err != nil {
 		log.Fatalf("error parsing transactions: %v", err)
 	}

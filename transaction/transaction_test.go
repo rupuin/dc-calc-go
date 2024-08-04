@@ -350,7 +350,7 @@ func TestParseTransactions(t *testing.T) {
 
 			switch subtest.name {
 			case "Valid input":
-				txns, err := ParseTransactions(tempFile.Name())
+				txns, err := Parse(tempFile.Name())
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("expected no error, got: %v", err)
 				}
@@ -358,7 +358,7 @@ func TestParseTransactions(t *testing.T) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedTxns, txns)
 				}
 			case "Valid input with empty line":
-				txns, err := ParseTransactions(tempFile.Name())
+				txns, err := Parse(tempFile.Name())
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("expected no error, got: %v", err)
 				}
@@ -366,7 +366,7 @@ func TestParseTransactions(t *testing.T) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedTxns, txns)
 				}
 			case "Valid input with whitespace":
-				txns, err := ParseTransactions(tempFile.Name())
+				txns, err := Parse(tempFile.Name())
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("expected no error, got: %v", err)
 				}
@@ -374,7 +374,7 @@ func TestParseTransactions(t *testing.T) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedTxns, txns)
 				}
 			case "Valid input empty file":
-				txns, err := ParseTransactions(tempFile.Name())
+				txns, err := Parse(tempFile.Name())
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("expected no error, got: %v", err)
 				}
@@ -382,7 +382,7 @@ func TestParseTransactions(t *testing.T) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedTxns, txns)
 				}
 			case "Line too long":
-				txns, err := ParseTransactions(tempFile.Name())
+				txns, err := Parse(tempFile.Name())
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("expected no error, got: %v", err)
 				}
@@ -390,7 +390,7 @@ func TestParseTransactions(t *testing.T) {
 					t.Errorf("expected: %v, got: %v", subtest.expectedTxns, txns)
 				}
 			case "File not found":
-				txns, err := ParseTransactions("non-existant.txt")
+				txns, err := Parse("non-existant.txt")
 				if (err != nil) != subtest.isErrExpected {
 					t.Errorf("expected error, got: %v", err)
 				}
