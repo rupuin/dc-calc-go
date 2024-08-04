@@ -5,9 +5,14 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 )
 
-const expectedFieldsLen = 3
+const (
+	ExpectedFieldsInLine = 3
+	MessageIgnored       = "Ignored"
+	DateFormat           = "2006-01-02"
+)
 
 type Transaction struct {
 	Date        string
@@ -27,20 +32,20 @@ func (t *Transaction) parseFromLine(line string) {
 
 	fieldsLen := len(fields)
 
-	// add empty str instead of missing field in line
-	if fieldsLen < expectedFieldsLen {
-		fieldsLenDiff := expectedFieldsLen - fieldsLen
+	// add empty str instead of missing field from line
+	if fieldsLen < ExpectedFieldsInLine {
+		fieldsLenDiff := ExpectedFieldsInLine - fieldsLen
 		for i := 0; i <= fieldsLenDiff; i++ {
 			fields = append(fields, "")
 		}
 	}
-
 	t.Date = fields[0]
-	t.PackageSize = fields[1]
-	t.Carrier = fields[2]
-	t.Message = ""
-	t.Price = 0
-	t.Discount = 0
+	t.PackageSize = strings.ToUpper(fields[1])
+	t.Carrier = strings.ToUpper(fields[2])
+
+	if !t.isDateValid() {
+		t.Ignore()
+	}
 
 	for _, field := range fields {
 		if field == "" {
@@ -50,11 +55,16 @@ func (t *Transaction) parseFromLine(line string) {
 }
 
 func (t *Transaction) Ignore() {
-	t.Message = "Ignored"
+	t.Message = MessageIgnored
+}
+
+func (t *Transaction) isDateValid() bool {
+	_, err := time.Parse(DateFormat, t.Date)
+	return err == nil
 }
 
 // Custom string representation of Transaction struct
-func (t *Transaction) String() string {
+func (t *Transaction) ToString() string {
 	var stringParts []string
 
 	if t.Date != "" {
@@ -80,6 +90,7 @@ func (t *Transaction) String() string {
 	if t.Discount != 0 {
 		stringParts = append(stringParts, fmt.Sprintf("%.2f", t.Discount))
 	}
+
 	if t.Discount == 0 && t.Message == "" {
 		stringParts = append(stringParts, "-")
 	}
@@ -112,26 +123,3 @@ func ParseTransactions(filepath string) ([]Transaction, error) {
 	}
 	return result, nil
 }
-
-// func parseTransactionFromLine(line string) *Transaction {
-// 	fields := strings.Fields(line)
-
-// 	fieldsLen := len(fields)
-
-// 	if fieldsLen < maxFieldsLen {
-// 		fieldsLenDiff := maxFieldsLen - fieldsLen
-// 		for i := 0; i <= fieldsLenDiff; i++ {
-// 			fields = append(fields, "")
-// 		}
-// 	}
-
-// 	txn := NewTransaction(fields[0], fields[1], fields[2], "", 0, 0)
-
-// 	for _, field := range fields {
-// 		if field == "" {
-// 			txn.Message = "Ignored"
-// 		}
-// 	}
-
-// 	return txn
-// }
