@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"strings"
 
 	"github.com/aisng/dc-calc-go/carrier"
 	"github.com/aisng/dc-calc-go/transaction"
@@ -22,7 +23,7 @@ func main() {
 	matchedTxns := matchTxnWithCarrier(txns, carriers)
 
 	for _, matchedTxn := range matchedTxns {
-		fmt.Println(matchedTxn.String())
+		fmt.Println(matchedTxn.ToString())
 	}
 
 }
@@ -47,8 +48,8 @@ func matchTxnWithCarrier(txns []transaction.Transaction, carriers []carrier.Carr
 		}
 
 		for i := range carriers {
-			if txn.Carrier == carriers[i].Code {
-				price, found := carriers[i].Pricing[txn.PackageSize]
+			if strings.EqualFold(txn.Carrier, carriers[i].Code) {
+				price, found := carriers[i].Pricing[strings.ToUpper(txn.PackageSize)]
 				if !found {
 					txn.Ignore()
 					continue
