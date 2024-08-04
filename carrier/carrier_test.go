@@ -46,14 +46,14 @@ func TestParseCarriers(t *testing.T) {
 	validJson := `[{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
 					{ "code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
 
+	validJsonFoundDuplicate := `[{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
+								{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
+								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
+
 	invalidJsonMissingQuote := `[{"code: "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
 								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
 
 	invalidJsonMissingBrace := `["code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
-								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
-
-	validJsonFoundDuplicate := `[{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
-								{"code": "DPD", "pricing": { "S": 1.5, "M": 4.9, "L": 6.9 }},
 								{"code": "UPS", "pricing": { "S": 2, "M": 3, "L": 4 } }]`
 
 	subtests := []struct {
