@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	carriers, err := carrier.Parse("carriers.json")
+	carriers, err := carrier.ParseAll("carriers.json")
 	if err != nil {
 		log.Fatalf("error parsing carriers: %v", err)
 	}
@@ -21,23 +21,33 @@ func main() {
 		log.Fatalf("error parsing transactions: %v", err)
 	}
 
-	discounts := []discount.Discount{
-		discount.NewMonthlyCarrier("LP", "L", 3),
-	}
+	discounts := discount.CreateDiscounts()
+
+	state := discount.MonthlyState{}
 
 	matchedTxns := matchTxnWithCarrier(txns, carriers)
 
-	calc := discount.NewCalculator(carriers, discounts)
+	calculator := discount.NewCalculator(discounts, carriers, &state)
 
-	for _, matchedTxn := range matchedTxns {
-		discountAmount, err := calc.Calculate(matchedTxn)
+	for _, mTxn := range matchedTxns {
+		amount, err := calculator.Start(mTxn)
 		if err != nil {
-			log.Println(err)
+			continue
 		}
-		matchedTxn.ApplyDiscount(discountAmount)
-		fmt.Println(matchedTxn.ToString())
-		// fmt.Println(matchedTxn)
+		mTxn.ApplyDiscount(amount)
+		fmt.Println(mTxn, amount)
+
 	}
+
+	// for _, matchedTxn := range matchedTxns {
+	// 	discountAmount, err := calc.Calculate(matchedTxn)
+	// 	if err != nil {
+	// 		log.Println(err)
+	// 	}
+	// 	matchedTxn.ApplyDiscount(discountAmount)
+	// 	fmt.Println(matchedTxn.ToString())
+	// 	// fmt.Println(matchedTxn)
+	// }
 
 }
 
