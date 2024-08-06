@@ -1,48 +1,89 @@
 package discount
 
+import (
+	"fmt"
+	"time"
+
+	"github.com/aisng/dc-calc-go/carrier"
+	"github.com/aisng/dc-calc-go/transaction"
+)
+
 type Discount interface {
-	IsApplicable(carrier, pkgSize string, month int) bool
+	isApplicable(t transaction.Transaction) bool
+	apply(t transaction.Transaction, carriers []carrier.Carrier) (float64, error)
 }
 
-type LowestSmallShipment struct {
-	PackageSize string
+type CheapestPackage struct {
+	Size string
 }
 
-func NewLowestSmallShipment(pkgSize string) *LowestSmallShipment {
-	return &LowestSmallShipment{
-		PackageSize: pkgSize,
+func NewCheapestPackage(size string) *CheapestPackage {
+	return &CheapestPackage{
+		Size: size,
 	}
 }
 
-func (lss *LowestSmallShipment) IsApplicable(_ string, pkgSize string, _ int) bool {
-	return lss.PackageSize == pkgSize
+func (d *CheapestPackage) isApplicable(t transaction.Transaction) bool {
+	return t.PackageSize == d.Size
+}
+
+func (d *CheapestPackage) apply(t transaction.Transaction, carriers []carrier.Carrier) (float64, error) {
+	currentLowest := t.Price
+
+	for _, carrier := range carriers {
+		if carrier.Pricing[d.Size] < currentLowest {
+			currentLowest = carrier.Pricing[d.Size]
+		}
+	}
+
+	amount := t.Price - currentLowest
+
+	return amount, nil
 }
 
 type MonthlyCarrier struct {
-	Carrier      string
-	PackageSize  string
-	Frequency    int
-	TimesApplied int
-	MonthApplied int
+	Code             string
+	PackageSize      string
+	Frequency        int
+	PrevMonthApplied int
+	Counter          int
 }
 
-func NewMonthlyCarrier(carrier, pkgSize string, freq int) *MonthlyCarrier {
+func NewMonthlyCarrier(code, pkgSize string, frequency int) *MonthlyCarrier {
 	return &MonthlyCarrier{
-		Carrier:      carrier,
-		PackageSize:  pkgSize,
-		Frequency:    freq,
-		TimesApplied: 0,
-		MonthApplied: 0,
+		Code:             code,
+		PackageSize:      pkgSize,
+		Frequency:        frequency,
+		PrevMonthApplied: 0,
+		Counter:          0,
 	}
 }
 
-func (mc *MonthlyCarrier) IsApplicable(carrier, pkgSize string, month int) bool {
-	if mc.Carrier == carrier && mc.PackageSize == pkgSize {
-		mc.TimesApplied += 1
-		if mc.TimesApplied%mc.Frequency == 0 && mc.MonthApplied != month {
-			mc.MonthApplied = month
-			return true
-		}
+func (d *MonthlyCarrier) isApplicable(t transaction.Transaction) bool {
+	return t.Carrier == d.Code && t.PackageSize == d.PackageSize
+}
+
+func (d *MonthlyCarrier) apply(t transaction.Transaction, _ []carrier.Carrier) (float64, error) {
+	d.Counter++
+	monthStr, err := time.Parse(transaction.DateFormat, t.Date)
+	if err != nil {
+		return 0, fmt.Errorf("date parse error")
 	}
-	return false
+
+	month := int(monthStr.Month())
+	var amount float64
+	if d.Counter%d.Frequency == 0 && d.PrevMonthApplied != month {
+		d.PrevMonthApplied = month
+		fmt.Println("APPLIED LP", t.Price)
+		amount = t.Price
+		return amount, nil
+	}
+	return 0, fmt.Errorf("cannot apply")
+}
+
+func CreateDiscounts() []Discount {
+	return []Discount{
+		NewCheapestPackage("S"),
+		NewMonthlyCarrier("LP", "L", 3),
+	}
 }

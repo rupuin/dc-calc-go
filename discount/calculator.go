@@ -2,58 +2,58 @@ package discount
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/aisng/dc-calc-go/carrier"
 	"github.com/aisng/dc-calc-go/transaction"
 )
 
 const (
-	MaxMonthlyDiscount = 10
+	MaxMonthlyDiscount float64 = 10
 )
 
-type Calculator struct {
-	Carriers            []carrier.Carrier
-	Discounts           []Discount
-	DiscountAmount      float32
-	AccumulatedDiscount float32
-	RemainingDiscount   float32
+type MonthlyState struct {
+	AccumulatedDiscount float64
+	RemainingDiscount   float64
 	CurrentMonth        int
 }
 
-func NewCalculator(carriers []carrier.Carrier, discounts []Discount) *Calculator {
+func (s *MonthlyState) NewMonthlyState() *MonthlyState {
+	return &MonthlyState{}
+}
+
+type Calculator struct {
+	Discounts    []Discount
+	Carriers     []carrier.Carrier
+	MonthlyState *MonthlyState
+}
+
+func NewCalculator(discounts []Discount, carriers []carrier.Carrier, monthlyState *MonthlyState) *Calculator {
 	return &Calculator{
-		Carriers:            carriers,
-		Discounts:           discounts,
-		DiscountAmount:      0,
-		AccumulatedDiscount: 0,
-		RemainingDiscount:   MaxMonthlyDiscount,
-		CurrentMonth:        0,
+		Discounts:    discounts,
+		Carriers:     carriers,
+		MonthlyState: monthlyState,
 	}
 }
 
-func (c *Calculator) Calculate(txn transaction.Transaction) (float32, error) {
-	if txn.Message == transaction.MessageIgnored {
+func (c *Calculator) Start(t transaction.Transaction) (float64, error) {
+	if t.Message == transaction.MessageIgnored {
 		return 0, nil
 	}
 
-	c.DiscountAmount = 0
-
-	txnMonthStr, err := time.Parse(transaction.DateFormat, txn.Date)
-	if err != nil {
-		return 0, fmt.Errorf("error parsing month from transaction date: %v", err)
-	}
-
-	txnMonth := int(txnMonthStr.Month())
+	var amount float64
+	var err error
 	for _, discount := range c.Discounts {
-		// rule #1
-
-		if discount.IsApplicable(txn.Carrier, txn.PackageSize, txnMonth) {
-			c.DiscountAmount = txn.Price
+		if !discount.isApplicable(t) {
+			continue
 		}
+		amount, err = discount.apply(t, c.Carriers)
+		if err != nil {
+			return 0, err
+		}
+		// fmt.Println("amount from calc", amount)
 	}
 
-	c.AccumulatedDiscount += c.DiscountAmount
-
-	return c.DiscountAmount, nil
+	c.MonthlyState.AccumulatedDiscount += amount
+	fmt.Println(c.MonthlyState)
+	return amount, nil
 }
