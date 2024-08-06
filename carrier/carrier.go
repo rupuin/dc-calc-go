@@ -8,10 +8,10 @@ import (
 
 type Carrier struct {
 	Code    string             `json:"code"`
-	Pricing map[string]float32 `json:"pricing"`
+	Pricing map[string]float64 `json:"pricing"`
 }
 
-func Parse(filepath string) ([]Carrier, error) {
+func ParseAll(filepath string) ([]Carrier, error) {
 	data, err := os.ReadFile(filepath)
 	if err != nil {
 		return nil, fmt.Errorf("error reading file: %v", err)
@@ -28,7 +28,7 @@ func Parse(filepath string) ([]Carrier, error) {
 
 	for _, carrier := range carriers {
 		if _, found := uniqueCarriers[carrier.Code]; found {
-			return nil, fmt.Errorf("found duplicate carrier: %s", carrier.Code)
+			return nil, fmt.Errorf("found carrier duplicate: %s", carrier.Code)
 		}
 		uniqueCarriers[carrier.Code] = carrier
 	}
