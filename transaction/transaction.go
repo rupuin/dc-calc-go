@@ -27,6 +27,13 @@ func NewTransaction() *Transaction {
 	return &Transaction{}
 }
 
+func (t *Transaction) ApplyDiscount(amount float32) {
+	if t.Message != MessageIgnored {
+		t.Price -= amount
+		t.Discount = amount
+	}
+}
+
 func (t *Transaction) parseFromLine(line string) {
 	fields := strings.Fields(line)
 
@@ -83,7 +90,7 @@ func (t *Transaction) ToString() string {
 		stringParts = append(stringParts, t.Message)
 	}
 
-	if t.Price != 0 {
+	if t.Price >= 0 && t.Message == "" {
 		stringParts = append(stringParts, fmt.Sprintf("%.2f", t.Price))
 	}
 

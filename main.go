@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/aisng/dc-calc-go/carrier"
+	"github.com/aisng/dc-calc-go/discount"
 	"github.com/aisng/dc-calc-go/transaction"
 )
 
@@ -20,10 +21,22 @@ func main() {
 		log.Fatalf("error parsing transactions: %v", err)
 	}
 
+	discounts := []discount.Discount{
+		discount.NewMonthlyCarrier("LP", "L", 3),
+	}
+
 	matchedTxns := matchTxnWithCarrier(txns, carriers)
 
+	calc := discount.NewCalculator(carriers, discounts)
+
 	for _, matchedTxn := range matchedTxns {
+		discountAmount, err := calc.Calculate(matchedTxn)
+		if err != nil {
+			log.Println(err)
+		}
+		matchedTxn.ApplyDiscount(discountAmount)
 		fmt.Println(matchedTxn.ToString())
+		// fmt.Println(matchedTxn)
 	}
 
 }
