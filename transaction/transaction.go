@@ -19,15 +19,15 @@ type Transaction struct {
 	PackageSize string
 	Carrier     string
 	Message     string
-	Price       float32
-	Discount    float32
+	Price       float64
+	Discount    float64
 }
 
 func NewTransaction() *Transaction {
 	return &Transaction{}
 }
 
-func (t *Transaction) ApplyDiscount(amount float32) {
+func (t *Transaction) ApplyDiscount(amount float64) {
 	if t.Message != MessageIgnored {
 		t.Price -= amount
 		t.Discount = amount
