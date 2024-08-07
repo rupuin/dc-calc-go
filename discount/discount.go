@@ -1,11 +1,9 @@
 package discount
 
 import (
-	"fmt"
-	"time"
-
 	"github.com/aisng/dc-calc-go/carrier"
 	"github.com/aisng/dc-calc-go/transaction"
+	"github.com/aisng/dc-calc-go/utils"
 )
 
 type Discount interface {
@@ -37,7 +35,6 @@ func (d *CheapestPackage) apply(t transaction.Transaction, carriers []carrier.Ca
 	}
 
 	amount := t.Price - currentLowest
-
 	return amount, nil
 }
 
@@ -64,21 +61,24 @@ func (d *MonthlyCarrier) isApplicable(t transaction.Transaction) bool {
 }
 
 func (d *MonthlyCarrier) apply(t transaction.Transaction, _ []carrier.Carrier) (float64, error) {
-	d.Counter++
-	monthStr, err := time.Parse(transaction.DateFormat, t.Date)
+	month, err := utils.GetMonthFromDateString(t.Date)
 	if err != nil {
-		return 0, fmt.Errorf("date parse error")
+		return 0, err
 	}
 
-	month := int(monthStr.Month())
-	var amount float64
-	if d.Counter%d.Frequency == 0 && d.PrevMonthApplied != month {
+	if d.PrevMonthApplied == month {
+		return 0, nil
+	}
+
+	d.Counter++
+
+	if d.Counter%d.Frequency == 0 {
 		d.PrevMonthApplied = month
-		fmt.Println("APPLIED LP", t.Price)
-		amount = t.Price
+		amount := t.Price
+		d.Counter = 0
 		return amount, nil
 	}
-	return 0, fmt.Errorf("cannot apply")
+	return 0, nil
 }
 
 func CreateDiscounts() []Discount {
