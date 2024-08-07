@@ -21,21 +21,23 @@ func main() {
 		log.Fatalf("error parsing transactions: %v", err)
 	}
 
-	discounts := discount.CreateDiscounts()
-
-	state := discount.MonthlyState{}
-
 	matchedTxns := matchTxnWithCarrier(txns, carriers)
+	discounts := discount.CreateDiscounts()
+	state := discount.NewDiscountState()
 
-	calculator := discount.NewCalculator(discounts, carriers, &state)
+	calculator := discount.NewCalculator(discounts, state)
 
 	for _, mTxn := range matchedTxns {
-		amount, err := calculator.Start(mTxn)
+		amount, err := calculator.Start(mTxn, carriers)
 		if err != nil {
+			fmt.Println(err)
 			continue
 		}
 		mTxn.ApplyDiscount(amount)
-		fmt.Println(mTxn, amount)
+		// fmt.Println(mTxn)
+		fmt.Println(mTxn.ToString())
+
+		// fmt.Printf("%s | accu %f\n", mTxn.ToString(), state.Accumulated)
 
 	}
 
