@@ -34,23 +34,8 @@ func main() {
 			continue
 		}
 		mTxn.ApplyDiscount(amount)
-		// fmt.Println(mTxn)
-		fmt.Println(mTxn.ToString())
-
-		// fmt.Printf("%s | accu %f\n", mTxn.ToString(), state.Accumulated)
-
 	}
-
-	// for _, matchedTxn := range matchedTxns {
-	// 	discountAmount, err := calc.Calculate(matchedTxn)
-	// 	if err != nil {
-	// 		log.Println(err)
-	// 	}
-	// 	matchedTxn.ApplyDiscount(discountAmount)
-	// 	fmt.Println(matchedTxn.ToString())
-	// 	// fmt.Println(matchedTxn)
-	// }
-
+	fmt.Println(carriers)
 }
 
 func matchTxnWithCarrier(txns []transaction.Transaction, carriers []carrier.Carrier) []transaction.Transaction {
@@ -63,7 +48,7 @@ func matchTxnWithCarrier(txns []transaction.Transaction, carriers []carrier.Carr
 	for i := range txns {
 		txn := &txns[i]
 
-		if txn.Message != "" {
+		if txn.Message != transaction.MessageIgnored {
 			continue
 		}
 
