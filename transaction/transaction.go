@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/aisng/dc-calc-go/carrier"
 )
 
 const (
@@ -129,4 +131,17 @@ func Parse(filepath string) ([]Transaction, error) {
 		return nil, fmt.Errorf("error reading file: %v", err)
 	}
 	return result, nil
+}
+
+func (t *Transaction) GetPrice(carriers []carrier.Carrier) {
+	for i := range carriers {
+		if strings.EqualFold(t.Carrier, carriers[i].Code) {
+			price, found := carriers[i].Pricing[strings.ToUpper(t.PackageSize)]
+			if !found {
+				t.Price = 0
+				continue
+			}
+			t.Price = price
+		}
+	}
 }
