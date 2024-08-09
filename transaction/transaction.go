@@ -12,7 +12,6 @@ import (
 
 const (
 	ExpectedFieldsInLine = 3
-	MessageIgnored       = "Ignored"
 	DateFormat           = "2006-01-02"
 )
 
@@ -20,7 +19,6 @@ type Transaction struct {
 	Date        string
 	PackageSize string
 	Carrier     string
-	Message     string
 	Price       float64
 	Discount    float64
 }
@@ -30,7 +28,7 @@ func NewTransaction() *Transaction {
 }
 
 func (t *Transaction) ApplyDiscount(amount float64) {
-	if t.Message != MessageIgnored {
+	if t.Price != 0 {
 		t.Price -= amount
 		t.Discount = amount
 	}
@@ -45,34 +43,34 @@ func (t *Transaction) parseFromLine(line string) {
 	if fieldsLen < ExpectedFieldsInLine {
 		fieldsLenDiff := ExpectedFieldsInLine - fieldsLen
 		for i := 0; i <= fieldsLenDiff; i++ {
-			fields = append(fields, "")
+			fields = append(fields, "none")
 		}
 	}
 	t.Date = fields[0]
 	t.PackageSize = strings.ToUpper(fields[1])
 	t.Carrier = strings.ToUpper(fields[2])
 
-	if !t.isDateValid() {
-		t.Ignore()
-	}
+	// if !t.isDateValid() {
+	// 	t.Ignore()
+	// }
 
-	for _, field := range fields {
-		if field == "" {
-			t.Ignore()
-		}
-	}
+	// for _, field := range fields {
+	// 	if field == "" {
+	// 		t.Ignore()
+	// 	}
+	// }
 }
 
-func (t *Transaction) Ignore() {
-	t.Message = MessageIgnored
-}
+// func (t *Transaction) Ignore() {
+// 	t.Message = MessageIgnored
+// }
 
 func (t *Transaction) isDateValid() bool {
 	_, err := time.Parse(DateFormat, t.Date)
 	return err == nil
 }
 
-// Custom string representation of Transaction struct
+// Custom string representation of the struct
 func (t *Transaction) ToString() string {
 	var stringParts []string
 
@@ -88,11 +86,7 @@ func (t *Transaction) ToString() string {
 		stringParts = append(stringParts, t.Carrier)
 	}
 
-	if t.Message != "" {
-		stringParts = append(stringParts, t.Message)
-	}
-
-	if t.Price >= 0 && t.Message == "" {
+	if t.Price > 0 {
 		stringParts = append(stringParts, fmt.Sprintf("%.2f", t.Price))
 	}
 
@@ -100,7 +94,7 @@ func (t *Transaction) ToString() string {
 		stringParts = append(stringParts, fmt.Sprintf("%.2f", t.Discount))
 	}
 
-	if t.Discount == 0 && t.Message == "" {
+	if t.Discount == 0 && t.Price > 0 {
 		stringParts = append(stringParts, "-")
 	}
 
@@ -134,14 +128,14 @@ func Parse(filepath string) ([]Transaction, error) {
 }
 
 func (t *Transaction) GetPrice(carriers []carrier.Carrier) {
-	for i := range carriers {
-		if strings.EqualFold(t.Carrier, carriers[i].Code) {
-			price, found := carriers[i].Pricing[strings.ToUpper(t.PackageSize)]
-			if !found {
-				t.Price = 0
-				continue
-			}
-			t.Price = price
+	for _, c := range carriers {
+		if !strings.EqualFold(t.Carrier, c.Code) {
+			continue
 		}
+		price, found := c.Pricing[strings.ToUpper(t.PackageSize)]
+		if !found {
+			continue
+		}
+		t.Price = price
 	}
 }
