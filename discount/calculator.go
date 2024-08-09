@@ -55,7 +55,7 @@ func NewCalculator(discounts []Discount, state *DiscountState) *Calculator {
 }
 
 func (c *Calculator) Start(t transaction.Transaction, carriers []carrier.Carrier) (float64, error) {
-	if t.Message == transaction.MessageIgnored {
+	if t.Price == 0 {
 		return 0, nil
 	}
 
