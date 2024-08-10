@@ -16,7 +16,7 @@ func NewDiscountState() *DiscountState {
 	}
 }
 
-func (ds *DiscountState) getRemaining(amount float64) float64 {
+func (ds *DiscountState) GetRemaining(amount float64) float64 {
 	remainingAmount := ds.Limit - ds.Accumulated
 
 	if amount > remainingAmount {
@@ -27,10 +27,10 @@ func (ds *DiscountState) getRemaining(amount float64) float64 {
 	return amount
 }
 
-func (ds *DiscountState) resetAccumulated() {
+func (ds *DiscountState) ResetAccumulated() {
 	ds.Accumulated = 0
 }
 
-func (ds *DiscountState) setMonth(month int) {
+func (ds *DiscountState) SetMonth(month int) {
 	ds.CurrentMonth = month
 }

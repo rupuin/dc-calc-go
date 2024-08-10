@@ -1,17 +1,18 @@
-package discount
+package calculator
 
 import (
 	"github.com/aisng/dc-calc-go/carrier"
+	"github.com/aisng/dc-calc-go/discount"
 	"github.com/aisng/dc-calc-go/transaction"
 	"github.com/aisng/dc-calc-go/utils"
 )
 
 type Calculator struct {
-	Discounts     []Discount
-	DiscountState *DiscountState
+	Discounts     []discount.Discount
+	DiscountState *discount.DiscountState
 }
 
-func NewCalculator(discounts []Discount, state *DiscountState) *Calculator {
+func New(discounts []discount.Discount, state *discount.DiscountState) *Calculator {
 	return &Calculator{
 		Discounts:     discounts,
 		DiscountState: state,
@@ -31,21 +32,21 @@ func (c *Calculator) Start(t transaction.Transaction, carriers []carrier.Carrier
 	var amount float64
 
 	if month != c.DiscountState.CurrentMonth {
-		c.DiscountState.setMonth(month)
-		c.DiscountState.resetAccumulated()
+		c.DiscountState.SetMonth(month)
+		c.DiscountState.ResetAccumulated()
 	}
 
 	for _, discount := range c.Discounts {
-		if !discount.isApplicable(t) {
+		if !discount.IsApplicable(t) {
 			continue
 		}
 
-		amount, err = discount.apply(t, carriers)
+		amount, err = discount.Apply(t, carriers)
 		if err != nil {
 			return 0, err
 		}
 	}
 
-	amount = c.DiscountState.getRemaining(amount)
+	amount = c.DiscountState.GetRemaining(amount)
 	return amount, nil
 }

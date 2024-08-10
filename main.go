@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/aisng/dc-calc-go/calculator"
 	"github.com/aisng/dc-calc-go/carrier"
 	"github.com/aisng/dc-calc-go/discount"
 	"github.com/aisng/dc-calc-go/transaction"
@@ -23,7 +24,7 @@ func main() {
 
 	discounts := discount.CreateDiscounts()
 	currentState := discount.NewDiscountState()
-	calculator := discount.NewCalculator(discounts, currentState)
+	calculator := calculator.New(discounts, currentState)
 
 	for _, txn := range txns {
 		if utils.IsDateValid(txn.Date) {
