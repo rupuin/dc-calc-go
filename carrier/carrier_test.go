@@ -2,6 +2,7 @@ package carrier
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"reflect"
 	"testing"
@@ -40,6 +41,53 @@ func TestCarrierUnmarshall(t *testing.T) {
 		})
 	}
 
+}
+
+func TestCheckForDuplicates(t *testing.T) {
+	duplicateNotFound := []Carrier{
+		{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9, "L": 6.9}},
+		{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+	}
+
+	duplicateFound := []Carrier{
+		{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9, "L": 6.9}},
+		{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+		{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+	}
+
+	subtests := []struct {
+		name        string
+		input       []Carrier
+		expectedErr error
+	}{
+		{
+			name:        "Duplicate not found",
+			input:       duplicateNotFound,
+			expectedErr: nil,
+		},
+		{
+			name:        "Duplicate found",
+			input:       duplicateFound,
+			expectedErr: fmt.Errorf("found carrier duplicate: UPS"),
+		},
+	}
+
+	for _, subtest := range subtests {
+		t.Run(subtest.name, func(t *testing.T) {
+			switch subtest.name {
+			case "Duplicate not found":
+				err := checkForDuplicates(subtest.input)
+				if err != subtest.expectedErr {
+					t.Errorf("expected: %v, got: %v", subtest.expectedErr, err)
+				}
+			case "Duplicate found":
+				err := checkForDuplicates(subtest.input)
+				if err.Error() != subtest.expectedErr.Error() {
+					t.Errorf("expected: %v, got: %v", subtest.expectedErr, err)
+				}
+			}
+		})
+	}
 }
 
 func TestParseCarriers(t *testing.T) {
