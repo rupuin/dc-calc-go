@@ -2,10 +2,13 @@ package transaction
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/aisng/dc-calc-go/carrier"
 )
 
 func TestNewTransaction(t *testing.T) {
@@ -13,6 +16,198 @@ func TestNewTransaction(t *testing.T) {
 	txnExpected := &Transaction{}
 	if !reflect.DeepEqual(txnExpected, txn) {
 		t.Errorf("expected: %v, got: %v", txnExpected, txn)
+	}
+}
+
+func TestApplyDiscount(t *testing.T) {
+	subtests := []struct {
+		name             string
+		txn              *Transaction
+		input            float64
+		expectedPrice    float64
+		expectedDiscount float64
+	}{
+		{
+			name: "Applicable, non zero price",
+			txn: &Transaction{
+				Date:        "2024-08-10",
+				PackageSize: "M",
+				Carrier:     "DPD",
+				Price:       10,
+				Discount:    0,
+			},
+			input:            3,
+			expectedPrice:    10 - 3,
+			expectedDiscount: 3,
+		},
+		{
+			name: "Not applicable, zero price",
+			txn: &Transaction{
+				Date:        "2024-08-10",
+				PackageSize: "S",
+				Carrier:     "DPD",
+				Price:       0,
+				Discount:    0,
+			},
+			input:            5,
+			expectedPrice:    0,
+			expectedDiscount: 0,
+		},
+		{
+			name: "Not applicable, discount greater than price",
+			txn: &Transaction{
+				Date:        "2024-08-10",
+				PackageSize: "L",
+				Carrier:     "DPD",
+				Price:       20,
+				Discount:    0,
+			},
+			input:            30,
+			expectedPrice:    20,
+			expectedDiscount: 0,
+		},
+	}
+
+	for _, subtest := range subtests {
+		t.Run(subtest.name, func(t *testing.T) {
+			switch subtest.name {
+			case "Applicable, non zero price":
+				subtest.txn.ApplyDiscount(subtest.input)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+				if !reflect.DeepEqual(subtest.expectedDiscount, subtest.txn.Discount) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedDiscount, subtest.txn.Discount)
+				}
+			case "Not applicable, zero price":
+				subtest.txn.ApplyDiscount(subtest.input)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+				if !reflect.DeepEqual(subtest.expectedDiscount, subtest.txn.Discount) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedDiscount, subtest.txn.Discount)
+				}
+			case "Not applicable, discount greater than price":
+				subtest.txn.ApplyDiscount(subtest.input)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+				if !reflect.DeepEqual(subtest.expectedDiscount, subtest.txn.Discount) {
+					fmt.Println(subtest.txn)
+					t.Errorf("expected: %v, got: %v", subtest.expectedDiscount, subtest.txn.Discount)
+				}
+			}
+		})
+	}
+
+}
+
+func TestGetPrice(t *testing.T) {
+	subtests := []struct {
+		name          string
+		txn           *Transaction
+		input         []carrier.Carrier
+		expectedPrice float64
+	}{
+		{
+			name: "Price found case matching",
+			txn: &Transaction{
+				Date:        "2022-08-04",
+				PackageSize: "L",
+				Carrier:     "DPD",
+			},
+			input: []carrier.Carrier{
+				{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9, "L": 6.9}},
+				{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+			},
+			expectedPrice: 6.9,
+		},
+		{
+			name: "Price found case not matching",
+			txn: &Transaction{
+				Date:        "2022-08-04",
+				PackageSize: "l",
+				Carrier:     "dpd",
+			},
+			input: []carrier.Carrier{
+				{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9, "L": 6.9}},
+				{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+			},
+			expectedPrice: 6.9,
+		},
+		{
+			name: "Price not found in carrier",
+			txn: &Transaction{
+				Date:        "2022-08-04",
+				PackageSize: "L",
+				Carrier:     "DPD",
+			},
+			input: []carrier.Carrier{
+				{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9}},
+				{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3}},
+			},
+			expectedPrice: 0,
+		},
+		{
+			name: "Price not found incorrect pkg size",
+			txn: &Transaction{
+				Date:        "2022-08-04",
+				PackageSize: "LO",
+				Carrier:     "DPD",
+			},
+			input: []carrier.Carrier{
+				{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9, "L": 6.9}},
+				{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+			},
+			expectedPrice: 0,
+		},
+		{
+			name: "Price not found incorrect carrier",
+			txn: &Transaction{
+				Date:        "2022-08-04",
+				PackageSize: "M",
+				Carrier:     "CUSPS",
+			},
+			input: []carrier.Carrier{
+				{Code: "DPD", Pricing: map[string]float64{"S": 1.5, "M": 4.9, "L": 6.9}},
+				{Code: "UPS", Pricing: map[string]float64{"S": 2, "M": 3, "L": 4}},
+			},
+			expectedPrice: 0,
+		},
+	}
+
+	for _, subtest := range subtests {
+		t.Run(subtest.name, func(t *testing.T) {
+			switch subtest.name {
+			case "Price found case matching":
+				subtest.txn.GetPrice(subtest.input)
+				fmt.Println(subtest.txn)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+			case "Price found case not matching":
+				subtest.txn.GetPrice(subtest.input)
+				fmt.Println(subtest.txn)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+			case "Price not found among carriers":
+				subtest.txn.GetPrice(subtest.input)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+			case "Price not found incorrect pkg size":
+				subtest.txn.GetPrice(subtest.input)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+			case "Price not found incorrect carrier":
+				subtest.txn.GetPrice(subtest.input)
+				if !reflect.DeepEqual(subtest.expectedPrice, subtest.txn.Price) {
+					t.Errorf("expected: %v, got: %v", subtest.expectedPrice, subtest.txn.Price)
+				}
+			}
+		})
 	}
 }
 
@@ -38,7 +233,6 @@ func TestParseFromLine(t *testing.T) {
 				Date:        "20222-08-04",
 				PackageSize: "M",
 				Carrier:     "DPD",
-				// Message:     MessageIgnored,
 			},
 		},
 		{
@@ -47,7 +241,6 @@ func TestParseFromLine(t *testing.T) {
 			expected: &Transaction{
 				Date:        "M",
 				PackageSize: "DPD",
-				// Message:     MessageIgnored,
 			},
 		},
 		{
@@ -56,7 +249,6 @@ func TestParseFromLine(t *testing.T) {
 			expected: &Transaction{
 				Date:        "2022-08-04",
 				PackageSize: "DPD",
-				// Message:     MessageIgnored,
 			},
 		},
 		{
@@ -65,15 +257,12 @@ func TestParseFromLine(t *testing.T) {
 			expected: &Transaction{
 				Date:        "2022-08-04",
 				PackageSize: "L",
-				// Message:     MessageIgnored,
 			},
 		},
 		{
 			name:     "Empty line", // will not be passed to parseFromLine
 			input:    "",
-			expected: &Transaction{
-				// Message: MessageIgnored,
-			},
+			expected: &Transaction{},
 		},
 	}
 
@@ -117,65 +306,6 @@ func TestParseFromLine(t *testing.T) {
 	}
 }
 
-// func TestIgnore(t *testing.T) {
-// 	txn := NewTransaction()
-// 	txn.Ignore()
-// 	txnExpected := &Transaction{
-// 		Message: MessageIgnored,
-// 	}
-// 	if !reflect.DeepEqual(txnExpected, txn) {
-// 		t.Errorf("expected: %v, got: %v", txnExpected, txn)
-// 	}
-// }
-
-func TestIsDateValid(t *testing.T) {
-	subtests := []struct {
-		name     string
-		input    string
-		expected bool
-	}{
-		{
-			name:     "Valid date",
-			input:    "2022-08-04",
-			expected: true,
-		},
-		{
-			name:     "Invalid date",
-			input:    "2022-008-04",
-			expected: false,
-		},
-		{
-			name:     "Missing date",
-			input:    "",
-			expected: false,
-		},
-	}
-
-	for _, subtest := range subtests {
-		t.Run(subtest.name, func(t *testing.T) {
-			txn := NewTransaction()
-
-			switch subtest.name {
-			case "Valid date":
-				txn.Date = subtest.input
-				if !reflect.DeepEqual(subtest.expected, txn.isDateValid()) {
-					t.Errorf("expected: %v, got: %v", subtest.expected, txn.isDateValid())
-				}
-			case "Invalid date":
-				txn.Date = subtest.input
-				if !reflect.DeepEqual(subtest.expected, txn.isDateValid()) {
-					t.Errorf("expected: %v, got: %v", subtest.expected, txn.isDateValid())
-				}
-			case "Missing date":
-				txn.Date = subtest.input
-				if !reflect.DeepEqual(subtest.expected, txn.isDateValid()) {
-					t.Errorf("expected: %v, got: %v", subtest.expected, txn.isDateValid())
-				}
-			}
-		})
-	}
-}
-
 func TestString(t *testing.T) {
 	subtests := []struct {
 		name        string
@@ -208,7 +338,6 @@ func TestString(t *testing.T) {
 			txn: &Transaction{
 				PackageSize: "M",
 				Carrier:     "DPD",
-				// Message:     MessageIgnored,
 			},
 			expectedStr: "M DPD Ignored",
 		},
@@ -217,7 +346,6 @@ func TestString(t *testing.T) {
 			txn: &Transaction{
 				Date:    "20222-02-01",
 				Carrier: "DPD",
-				// Message: MessageIgnored,
 			},
 			expectedStr: "20222-02-01 DPD Ignored",
 		},
@@ -226,7 +354,6 @@ func TestString(t *testing.T) {
 			txn: &Transaction{
 				Date:        "M",
 				PackageSize: "DPD",
-				// Message:     MessageIgnored,
 			},
 			expectedStr: "M DPD Ignored",
 		},
