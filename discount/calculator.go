@@ -8,7 +8,6 @@ import (
 
 type Calculator struct {
 	Discounts     []Discount
-	Carriers      []carrier.Carrier
 	DiscountState *DiscountState
 }
 
