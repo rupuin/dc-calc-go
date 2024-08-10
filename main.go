@@ -7,6 +7,7 @@ import (
 	"github.com/aisng/dc-calc-go/carrier"
 	"github.com/aisng/dc-calc-go/discount"
 	"github.com/aisng/dc-calc-go/transaction"
+	"github.com/aisng/dc-calc-go/utils"
 )
 
 func main() {
@@ -20,53 +21,21 @@ func main() {
 		log.Fatalf("error parsing transactions: %v", err)
 	}
 
-	// matchedTxns := matchTxnWithCarrier(txns, carriers) // getPricing method instead
 	discounts := discount.CreateDiscounts()
-	state := discount.NewDiscountState()
-	calculator := discount.NewCalculator(discounts, state)
+	currentState := discount.NewDiscountState()
+	calculator := discount.NewCalculator(discounts, currentState)
 
 	for _, txn := range txns {
-		txn.GetPrice(carriers)
+		if utils.IsDateValid(txn.Date) {
+			txn.GetPrice(carriers)
+		}
 		amount, err := calculator.Start(txn, carriers)
 		if err != nil {
 			log.Println(err)
-			continue
+			// continue
 		}
 		txn.ApplyDiscount(amount)
 		fmt.Println(txn.ToString())
+		// fmt.Println(txn)
 	}
-	fmt.Println(carriers)
 }
-
-// func matchTxnWithCarrier(txns []transaction.Transaction, carriers []carrier.Carrier) []transaction.Transaction {
-// 	// set-like map to store available carriers
-// 	availableCarriers := make(map[string]struct{})
-// 	for _, carrier := range carriers {
-// 		availableCarriers[carrier.Code] = struct{}{}
-// 	}
-
-// 	for i := range txns {
-// 		txn := &txns[i]
-
-// 		if txn.Message != transaction.MessageIgnored {
-// 			continue
-// 		}
-
-// 		if _, found := availableCarriers[txn.Carrier]; !found {
-// 			txn.Ignore()
-// 			continue
-// 		}
-
-// 		for i := range carriers {
-// 			if strings.EqualFold(txn.Carrier, carriers[i].Code) {
-// 				price, found := carriers[i].Pricing[strings.ToUpper(txn.PackageSize)]
-// 				if !found {
-// 					txn.Ignore()
-// 					continue
-// 				}
-// 				txn.Price = price
-// 			}
-// 		}
-// 	}
-// 	return txns
-// }
