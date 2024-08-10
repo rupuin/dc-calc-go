@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/aisng/dc-calc-go/carrier"
 )
@@ -28,9 +27,22 @@ func NewTransaction() *Transaction {
 }
 
 func (t *Transaction) ApplyDiscount(amount float64) {
-	if t.Price != 0 {
+	if t.Price != 0 && amount >= 0 && amount <= t.Price {
 		t.Price -= amount
 		t.Discount = amount
+	}
+}
+
+func (t *Transaction) GetPrice(carriers []carrier.Carrier) {
+	for _, c := range carriers {
+		if !strings.EqualFold(t.Carrier, c.Code) {
+			continue
+		}
+		price, found := c.Pricing[strings.ToUpper(t.PackageSize)]
+		if !found {
+			continue
+		}
+		t.Price = price
 	}
 }
 
@@ -43,31 +55,12 @@ func (t *Transaction) parseFromLine(line string) {
 	if fieldsLen < ExpectedFieldsInLine {
 		fieldsLenDiff := ExpectedFieldsInLine - fieldsLen
 		for i := 0; i <= fieldsLenDiff; i++ {
-			fields = append(fields, "none")
+			fields = append(fields, "")
 		}
 	}
 	t.Date = fields[0]
 	t.PackageSize = strings.ToUpper(fields[1])
 	t.Carrier = strings.ToUpper(fields[2])
-
-	// if !t.isDateValid() {
-	// 	t.Ignore()
-	// }
-
-	// for _, field := range fields {
-	// 	if field == "" {
-	// 		t.Ignore()
-	// 	}
-	// }
-}
-
-// func (t *Transaction) Ignore() {
-// 	t.Message = MessageIgnored
-// }
-
-func (t *Transaction) isDateValid() bool {
-	_, err := time.Parse(DateFormat, t.Date)
-	return err == nil
 }
 
 // Custom string representation of the struct
@@ -98,6 +91,10 @@ func (t *Transaction) ToString() string {
 		stringParts = append(stringParts, "-")
 	}
 
+	if t.Price == 0 && t.Discount == 0 {
+		stringParts = append(stringParts, "Ignored")
+	}
+
 	return strings.Join(stringParts, " ")
 }
 
@@ -125,17 +122,4 @@ func Parse(filepath string) ([]Transaction, error) {
 		return nil, fmt.Errorf("error reading file: %v", err)
 	}
 	return result, nil
-}
-
-func (t *Transaction) GetPrice(carriers []carrier.Carrier) {
-	for _, c := range carriers {
-		if !strings.EqualFold(t.Carrier, c.Code) {
-			continue
-		}
-		price, found := c.Pricing[strings.ToUpper(t.PackageSize)]
-		if !found {
-			continue
-		}
-		t.Price = price
-	}
 }
