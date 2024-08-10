@@ -9,10 +9,7 @@ import (
 	"github.com/aisng/dc-calc-go/carrier"
 )
 
-const (
-	ExpectedFieldsInLine = 3
-	DateFormat           = "2006-01-02"
-)
+const ExpectedFieldsInLine = 3
 
 type Transaction struct {
 	Date        string
