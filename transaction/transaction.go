@@ -76,11 +76,11 @@ func (t *Transaction) ToString() string {
 		stringParts = append(stringParts, t.Carrier)
 	}
 
-	if t.Price > 0 {
+	if t.Price > 0 || (t.Price == 0 && t.Discount > 0) {
 		stringParts = append(stringParts, fmt.Sprintf("%.2f", t.Price))
 	}
 
-	if t.Discount != 0 {
+	if t.Discount > 0 {
 		stringParts = append(stringParts, fmt.Sprintf("%.2f", t.Discount))
 	}
 

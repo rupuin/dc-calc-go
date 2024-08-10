@@ -306,7 +306,7 @@ func TestParseFromLine(t *testing.T) {
 	}
 }
 
-func TestString(t *testing.T) {
+func TestToString(t *testing.T) {
 	subtests := []struct {
 		name        string
 		txn         *Transaction
@@ -361,33 +361,12 @@ func TestString(t *testing.T) {
 
 	for _, subtest := range subtests {
 		t.Run(subtest.name, func(t *testing.T) {
-			switch subtest.name {
-			case "Discount applied":
-				txnStr := subtest.txn.ToString()
-				if !reflect.DeepEqual(subtest.expectedStr, txnStr) {
-					t.Errorf("expected: %v, got: %v", subtest.expectedStr, txnStr)
-				}
-			case "Discount not applied":
-				txnStr := subtest.txn.ToString()
-				if !reflect.DeepEqual(subtest.expectedStr, txnStr) {
-					t.Errorf("expected: %v, got: %v", subtest.expectedStr, txnStr)
-				}
-			case "Ignored, no date":
-				txnStr := subtest.txn.ToString()
-				if !reflect.DeepEqual(subtest.expectedStr, txnStr) {
-					t.Errorf("expected: %v, got: %v", subtest.expectedStr, txnStr)
-				}
-			case "Ignored, no pkg size":
-				txnStr := subtest.txn.ToString()
-				if !reflect.DeepEqual(subtest.expectedStr, txnStr) {
-					t.Errorf("expected: %v, got: %v", subtest.expectedStr, txnStr)
-				}
-			case "Ignored, incorrect fields":
-				txnStr := subtest.txn.ToString()
-				if !reflect.DeepEqual(subtest.expectedStr, txnStr) {
-					t.Errorf("expected: %v, got: %v", subtest.expectedStr, txnStr)
-				}
+
+			txnStr := subtest.txn.ToString()
+			if !reflect.DeepEqual(subtest.expectedStr, txnStr) {
+				t.Errorf("expected: %v, got: %v", subtest.expectedStr, txnStr)
 			}
+
 		})
 	}
 }
