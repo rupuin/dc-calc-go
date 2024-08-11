@@ -20,7 +20,7 @@ func TestNewMonthlyCarrier(t *testing.T) {
 	}
 }
 
-func TestIsApplicable(t *testing.T) {
+func TestMcIsApplicable(t *testing.T) {
 	subtests := []struct {
 		name           string
 		mc             MonthlyCarrier
@@ -82,7 +82,7 @@ func TestIsApplicable(t *testing.T) {
 	}
 }
 
-func TestApply(t *testing.T) {
+func TestMcApply(t *testing.T) {
 	subtests := []struct {
 		name           string
 		mc             MonthlyCarrier
