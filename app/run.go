@@ -39,6 +39,5 @@ func Run(carriersFilepath, transactionsFilepath string) error {
 		txn.ApplyDiscount(amount)
 		fmt.Println(txn.ToString())
 	}
-
 	return nil
 }
