@@ -95,7 +95,7 @@ func (t *Transaction) ToString() string {
 	return strings.Join(stringParts, " ")
 }
 
-func Parse(filepath string) ([]Transaction, error) {
+func FromTxt(filepath string) ([]Transaction, error) {
 	file, err := os.Open(filepath)
 	if err != nil {
 		return nil, fmt.Errorf("error opening file: %v", err)
