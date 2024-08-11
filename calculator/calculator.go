@@ -8,14 +8,14 @@ import (
 )
 
 type Calculator struct {
-	Discounts     []discount.Discount
-	DiscountState *discount.DiscountState
+	Discounts    []discount.Discount
+	LimitTracker *discount.Tracker
 }
 
-func New(discounts []discount.Discount, state *discount.DiscountState) *Calculator {
+func New(discounts []discount.Discount, tracker *discount.Tracker) *Calculator {
 	return &Calculator{
-		Discounts:     discounts,
-		DiscountState: state,
+		Discounts:    discounts,
+		LimitTracker: tracker,
 	}
 }
 
@@ -31,9 +31,9 @@ func (c *Calculator) Start(t transaction.Transaction, carriers []carrier.Carrier
 
 	var amount float64
 
-	if month != c.DiscountState.CurrentMonth {
-		c.DiscountState.SetMonth(month)
-		c.DiscountState.ResetAccumulated()
+	if month != c.LimitTracker.CurrentMonth {
+		c.LimitTracker.SetCurrentMonth(month)
+		c.LimitTracker.ResetAccumulatedDiscount()
 	}
 
 	for _, discount := range c.Discounts {
@@ -41,12 +41,9 @@ func (c *Calculator) Start(t transaction.Transaction, carriers []carrier.Carrier
 			continue
 		}
 
-		amount, err = discount.Apply(t, carriers)
-		if err != nil {
-			return 0, err
-		}
+		amount = discount.Apply(t, carriers)
 	}
 
-	amount = c.DiscountState.GetRemaining(amount)
+	amount = c.LimitTracker.GetAvailableDiscount(amount)
 	return amount, nil
 }
