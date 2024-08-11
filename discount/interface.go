@@ -7,5 +7,5 @@ import (
 
 type Discount interface {
 	IsApplicable(t transaction.Transaction) bool
-	Apply(t transaction.Transaction, carriers []carrier.Carrier) (float64, error)
+	Apply(t transaction.Transaction, carriers []carrier.Carrier) float64
 }

@@ -19,7 +19,7 @@ func (d *CheapestPackage) IsApplicable(t transaction.Transaction) bool {
 	return t.PackageSize == d.Size
 }
 
-func (d *CheapestPackage) Apply(t transaction.Transaction, carriers []carrier.Carrier) (float64, error) {
+func (d *CheapestPackage) Apply(t transaction.Transaction, carriers []carrier.Carrier) float64 {
 	currentLowest := t.Price
 
 	for _, carrier := range carriers {
@@ -29,5 +29,5 @@ func (d *CheapestPackage) Apply(t transaction.Transaction, carriers []carrier.Ca
 	}
 
 	amount := t.Price - currentLowest
-	return amount, nil
+	return amount
 }

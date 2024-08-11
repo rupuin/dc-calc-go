@@ -114,25 +114,18 @@ func TestCpApply(t *testing.T) {
 
 	for _, subtest := range subtests {
 		t.Run(subtest.name, func(t *testing.T) {
-			result, err := subtest.cp.Apply(subtest.input, carriers)
+			result := subtest.cp.Apply(subtest.input, carriers)
 
 			if subtest.name != "Not applied, wrong pkg size (IsApplicable() called)" {
 				if !reflect.DeepEqual(subtest.expectedResult, result) {
 					t.Errorf("expected result: %v, got: %v", subtest.expectedResult, result)
 				}
 
-				if (err != nil) != subtest.isErrExpected {
-					t.Errorf("is expected error: %v, got: %v", subtest.isErrExpected, err)
-				}
 			}
 
 			if subtest.cp.IsApplicable(subtest.input) {
 				if !reflect.DeepEqual(subtest.expectedResult, result) {
 					t.Errorf("expected result: %v, got: %v", subtest.expectedResult, result)
-				}
-
-				if (err != nil) != subtest.isErrExpected {
-					t.Errorf("is expected error: %v, got: %v", subtest.isErrExpected, err)
 				}
 			}
 

@@ -28,14 +28,11 @@ func (d *MonthlyCarrier) IsApplicable(t transaction.Transaction) bool {
 	return t.Carrier == d.Code && t.PackageSize == d.PackageSize
 }
 
-func (d *MonthlyCarrier) Apply(t transaction.Transaction, _ []carrier.Carrier) (float64, error) {
-	month, err := utils.GetMonthFromDateString(t.Date)
-	if err != nil {
-		return 0, err
-	}
+func (d *MonthlyCarrier) Apply(t transaction.Transaction, _ []carrier.Carrier) float64 {
+	month, _ := utils.GetMonthFromDateString(t.Date)
 
 	if d.PrevMonthApplied == month {
-		return 0, nil
+		return 0
 	}
 
 	d.Counter++
@@ -44,7 +41,7 @@ func (d *MonthlyCarrier) Apply(t transaction.Transaction, _ []carrier.Carrier) (
 		d.PrevMonthApplied = month
 		amount := t.Price
 		d.Counter = 0
-		return amount, nil
+		return amount
 	}
-	return 0, nil
+	return 0
 }

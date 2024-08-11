@@ -88,7 +88,6 @@ func TestMcApply(t *testing.T) {
 		mc             MonthlyCarrier
 		input          transaction.Transaction
 		expectedResult float64
-		isErrExpected  bool
 	}{
 		{
 			name: "Applied",
@@ -106,7 +105,6 @@ func TestMcApply(t *testing.T) {
 				Price:       10,
 			},
 			expectedResult: 10,
-			isErrExpected:  false,
 		},
 		{
 			name: "Applied, month changed",
@@ -124,7 +122,6 @@ func TestMcApply(t *testing.T) {
 				Price:       5,
 			},
 			expectedResult: 5,
-			isErrExpected:  false,
 		},
 		{
 			name: "Not applied, frequency not reached",
@@ -142,7 +139,6 @@ func TestMcApply(t *testing.T) {
 				Price:       10,
 			},
 			expectedResult: 0,
-			isErrExpected:  false,
 		},
 		{
 			name: "Not applied, month did not change",
@@ -160,7 +156,6 @@ func TestMcApply(t *testing.T) {
 				Price:       10,
 			},
 			expectedResult: 0,
-			isErrExpected:  false,
 		},
 		{
 			name: "Not applied, date error",
@@ -178,21 +173,20 @@ func TestMcApply(t *testing.T) {
 				Price:       10,
 			},
 			expectedResult: 0,
-			isErrExpected:  true,
 		},
 	}
 
 	for _, subtest := range subtests {
 		t.Run(subtest.name, func(t *testing.T) {
-			result, err := subtest.mc.Apply(subtest.input, []carrier.Carrier{})
+			result := subtest.mc.Apply(subtest.input, []carrier.Carrier{})
 
 			if !reflect.DeepEqual(subtest.expectedResult, result) {
 				t.Errorf("expected result: %v, got: %v", subtest.expectedResult, result)
 			}
 
-			if (err != nil) != subtest.isErrExpected {
-				t.Errorf("is expected error: %v, got: %v", subtest.isErrExpected, err)
-			}
+			// if (err != nil) != subtest.isErrExpected {
+			// 	t.Errorf("is expected error: %v, got: %v", subtest.isErrExpected, err)
+			// }
 		})
 	}
 }
