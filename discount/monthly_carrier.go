@@ -1,9 +1,9 @@
 package discount
 
 import (
-	"github.com/aisng/dc-calc-go/carrier"
-	"github.com/aisng/dc-calc-go/transaction"
-	"github.com/aisng/dc-calc-go/utils"
+	"github.com/rupuin/dc-calc-go/carrier"
+	"github.com/rupuin/dc-calc-go/transaction"
+	"github.com/rupuin/dc-calc-go/utils"
 )
 
 type MonthlyCarrier struct {

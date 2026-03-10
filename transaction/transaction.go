@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/aisng/dc-calc-go/carrier"
+	"github.com/rupuin/dc-calc-go/carrier"
 )
 
 const ExpectedFieldsInLine = 3

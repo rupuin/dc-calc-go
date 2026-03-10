@@ -4,7 +4,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/aisng/dc-calc-go/app"
+	"github.com/rupuin/dc-calc-go/app"
 )
 
 // All the rules are implemented in 'discount' package.

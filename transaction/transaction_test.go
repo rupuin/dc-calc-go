@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aisng/dc-calc-go/carrier"
+	"github.com/rupuin/dc-calc-go/carrier"
 )
 
 func TestNewTransaction(t *testing.T) {
